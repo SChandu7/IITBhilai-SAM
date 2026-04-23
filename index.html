@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Distance Monitor</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 40px;
+        }
+        table {
+            margin: auto;
+            border-collapse: collapse;
+            width: 70%;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid black;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:first-child td {
+            background-color: #e6ffe6;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h2>📡 Distance Data from API</h2>
+<h3>Total Records: <span id="count">0</span></h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Distance (cm)</th>
+            <th>Timestamp</th>
+        </tr>
+    </thead>
+    <tbody id="table-body">
+    </tbody>
+</table>
+
+<script>
+    const API_URL = "https://api.chandus7.in/api/get-distance/";
+
+    async function loadData() {
+        try {
+            const response = await fetch(API_URL);
+            const data = await response.json();
+
+            document.getElementById("count").innerText = data.count;
+
+            const tableBody = document.getElementById("table-body");
+            tableBody.innerHTML = "";
+
+            // Sort by ID descending — latest record on top
+            const sorted = data.results.sort((a, b) => b.id - a.id);
+
+            sorted.forEach(item => {
+                const row = `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td>${item.distance}</td>
+                        <td>${item.timestamp}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+
+        } catch (error) {
+            console.error("Error fetching data:", error);
+        }
+    }
+
+    loadData();
+
+    // Auto refresh every 1 second
+    setInterval(loadData, 1000);
+</script>
+
+</body>
+</html> 
